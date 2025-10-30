@@ -37,10 +37,15 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        $credentials['email'] = strtolower(trim($credentials['email']));
+
+        $remember = $req->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
             $req->session()->regenerate();
             return redirect()->intended(route('dashboard'));
         }
+
         return back()->withErrors(['email' => 'Kredensial salah'])->onlyInput('email');
     }
 
